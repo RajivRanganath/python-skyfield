@@ -467,6 +467,11 @@ you will notice
 that the clock time returned by Skyfield’s UTC functions
 is one second earlier or later than you expect.
 
+You can compare two :class:`Time` objects directly, for example
+``start <= t < stop`` for a single time. For an array of times,
+use ``(times >= start) & (times < stop)`` to build a Boolean mask.
+These comparisons preserve the precision of Skyfield’s split Julian dates.
+
 .. _date-arrays:
 
 Date arrays

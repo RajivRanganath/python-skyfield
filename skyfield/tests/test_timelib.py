@@ -800,6 +800,39 @@ def test_time_equality(ts):
     assert t2 - t0 > 0
     assert hash(t0) != hash(t2)
 
+def test_ordering_preserves_split_julian_date_precision(ts):
+    fraction = 0.625
+    increment = 2.0 ** -40
+    earlier = ts.tt_jd(2459008, fraction - increment)
+    boundary = ts.tt_jd(2459008, fraction)
+    same_boundary = ts.tt_jd(2459008.5, fraction - 0.5)
+    later = ts.tt_jd(2459008, fraction + increment)
+
+    assert earlier.tt == later.tt
+    assert earlier < boundary
+    assert earlier <= boundary
+    assert boundary <= same_boundary
+    assert boundary >= same_boundary
+    assert later > boundary
+    assert later >= boundary
+    assert not later <= boundary
+    assert not earlier >= boundary
+
+
+def test_time_array_comparisons_select_half_open_window(ts):
+    times = ts.tt_jd(2459008, array([0.25, 0.5, 0.625, 0.75]))
+    start = ts.tt_jd(2459008, 0.5)
+    stop = ts.tt_jd(2459008, 0.75)
+
+    assert ((times >= start) & (times < stop)).tolist() == [
+        False, True, True, False,
+    ]
+    assert ((start <= times) & (stop > times)).tolist() == [
+        False, True, True, False,
+    ]
+    assert (times != start).tolist() == [True, False, True, True]
+
+
 def test_time_math(ts):
     t = ts.tt_jd(2459008.5, 0.125)
 
